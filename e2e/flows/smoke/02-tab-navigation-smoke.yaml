@@ -1,0 +1,19 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- tapOn:
+    id: "tab-nearby"
+- assertVisible:
+    id: "nearby-location-required"
+- tapOn:
+    id: "tab-alerts"
+- assertVisible:
+    id: "alerts-title"
+- tapOn:
+    id: "tab-settings"
+- assertVisible:
+    id: "settings-title"
+- tapOn:
+    id: "tab-launches"
+- assertVisible:
+    id: "launches-title"

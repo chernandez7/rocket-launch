@@ -199,7 +199,9 @@ export default function NotificationsTab() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} />
         }
       >
-        <Text style={styles.title}>Scheduled Alerts</Text>
+        <Text testID="alerts-title" style={styles.title}>
+          Scheduled Alerts
+        </Text>
         <Text style={styles.subtitle}>
           Manage launch alerts currently scheduled on this device.
         </Text>
@@ -221,10 +223,15 @@ export default function NotificationsTab() {
         )}
 
         <View style={styles.actionsRow}>
-          <Pressable style={styles.button} onPress={refresh}>
+          <Pressable
+            testID="alerts-refresh"
+            style={styles.button}
+            onPress={refresh}
+          >
             <Text style={styles.buttonText}>Refresh</Text>
           </Pressable>
           <Pressable
+            testID="alerts-cancel-all"
             style={[styles.button, styles.dangerButton]}
             onPress={cancelAll}
             disabled={alerts.length === 0}

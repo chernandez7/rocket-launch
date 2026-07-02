@@ -1,0 +1,12 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- tapOn:
+    id: "tab-alerts"
+- assertVisible:
+    id: "alerts-title"
+- assertVisible: "Manage launch alerts currently scheduled on this device."
+- tapOn:
+    id: "alerts-refresh"
+- assertVisible: "Refresh"
+- assertVisible: "Cancel All"

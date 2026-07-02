@@ -1,0 +1,14 @@
+appId: com.rocketwindow.app
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "launches-title"
+- assertVisible:
+    id: "launches-search"
+- assertVisible:
+    id: "tab-nearby"
+- assertVisible:
+    id: "tab-alerts"
+- assertVisible:
+    id: "tab-settings"

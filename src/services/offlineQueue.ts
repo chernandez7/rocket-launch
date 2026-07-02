@@ -101,7 +101,10 @@ async function loadQueue(): Promise<OfflineAlertOperation[]> {
 }
 
 async function saveQueue(queue: OfflineAlertOperation[]): Promise<void> {
-  await setKV(OFFLINE_QUEUE_KEY, JSON.stringify(compactOfflineAlertQueue(queue)));
+  await setKV(
+    OFFLINE_QUEUE_KEY,
+    JSON.stringify(compactOfflineAlertQueue(queue)),
+  );
 }
 
 export async function getOfflineQueueSize(): Promise<number> {

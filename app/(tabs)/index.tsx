@@ -281,16 +281,17 @@ export default function LaunchesTab() {
       const existing = await getKV(kvKey);
 
       if (isOffline) {
-        const { enqueueScheduleAlertOperation } = await import(
-          "../../src/services/offlineQueue"
-        );
+        const { enqueueScheduleAlertOperation } =
+          await import("../../src/services/offlineQueue");
         await enqueueScheduleAlertOperation(
           launch,
           DEFAULT_ALERT_MINUTES,
           existing,
         );
         await refreshOfflineQueueSize();
-        setSuccessMessage(`Queued alert for ${launch.name}. It will sync when online.`);
+        setSuccessMessage(
+          `Queued alert for ${launch.name}. It will sync when online.`,
+        );
         setModalVisible(false);
         await Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Warning,
@@ -378,7 +379,9 @@ export default function LaunchesTab() {
           <RefreshControl refreshing={refreshing} onRefresh={refreshLaunches} />
         }
       >
-        <Text style={styles.title}>Upcoming Launches</Text>
+        <Text testID="launches-title" style={styles.title}>
+          Upcoming Launches
+        </Text>
 
         {isOffline && (
           <View style={[styles.banner, styles.bannerOffline]}>
@@ -400,6 +403,7 @@ export default function LaunchesTab() {
         )}
 
         <TextInput
+          testID="launches-search"
           style={styles.searchInput}
           placeholder="Search launches, pads, companies..."
           placeholderTextColor="#556f8a"
@@ -409,6 +413,7 @@ export default function LaunchesTab() {
 
         <View style={styles.filterRow}>
           <Pressable
+            testID="launches-filter-all"
             style={[
               styles.filterToggle,
               !showVisibleOnly && styles.filterToggleActive,
@@ -425,6 +430,7 @@ export default function LaunchesTab() {
             </Text>
           </Pressable>
           <Pressable
+            testID="launches-filter-visible"
             style={[
               styles.filterToggle,
               showVisibleOnly && styles.filterToggleActive,
@@ -479,6 +485,7 @@ export default function LaunchesTab() {
               .map((launch) => (
                 <Pressable
                   key={launch.id}
+                  testID={`launch-card-${launch.id}`}
                   style={styles.launchCard}
                   onPress={() => {
                     setSelectedLaunch(launch);
@@ -521,12 +528,17 @@ export default function LaunchesTab() {
           <Text style={styles.footerValue}>
             {lastSyncUtc ? formatLaunchLocal(lastSyncUtc) : "Never"}
           </Text>
-          <Text style={styles.footerRelative}>({formatRelativeSync(lastSyncUtc)})</Text>
+          <Text style={styles.footerRelative}>
+            ({formatRelativeSync(lastSyncUtc)})
+          </Text>
           <Text style={styles.footerStatus}>
             Connection: {connectivityStatus}
           </Text>
           <Pressable
-            style={[styles.retryButton, isOffline && styles.retryButtonDisabled]}
+            style={[
+              styles.retryButton,
+              isOffline && styles.retryButtonDisabled,
+            ]}
             onPress={retryNow}
             disabled={isOffline || refreshing || queueProcessing}
           >
@@ -641,6 +653,7 @@ export default function LaunchesTab() {
               )}
 
               <Pressable
+                testID="launch-modal-set-alert"
                 style={styles.modalButton}
                 onPress={() => scheduleAlertForLaunch(selectedLaunch)}
               >
@@ -652,6 +665,7 @@ export default function LaunchesTab() {
               </Pressable>
 
               <Pressable
+                testID="launch-modal-close"
                 style={styles.modalButtonSecondary}
                 onPress={() => setModalVisible(false)}
               >

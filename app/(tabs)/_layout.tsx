@@ -27,6 +27,7 @@ export default function TabsLayout() {
         options={{
           title: "Launches",
           tabBarLabel: "Launches",
+          tabBarButtonTestID: "tab-launches",
           tabBarIcon: ({ color }) => (
             <Text style={{ fontSize: 18, color }}>🚀</Text>
           ),
@@ -38,8 +39,21 @@ export default function TabsLayout() {
         options={{
           title: "Nearby",
           tabBarLabel: "Nearby",
+          tabBarButtonTestID: "tab-nearby",
           tabBarIcon: ({ color }) => (
             <Text style={{ fontSize: 18, color }}>📍</Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          title: "Alerts",
+          tabBarLabel: "Alerts",
+          tabBarButtonTestID: "tab-alerts",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ fontSize: 18, color }}>🔔</Text>
           ),
         }}
       />
@@ -49,6 +63,7 @@ export default function TabsLayout() {
         options={{
           title: "Settings",
           tabBarLabel: "Settings",
+          tabBarButtonTestID: "tab-settings",
           tabBarIcon: ({ color }) => (
             <Text style={{ fontSize: 18, color }}>⚙️</Text>
           ),

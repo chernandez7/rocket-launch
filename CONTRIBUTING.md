@@ -31,6 +31,10 @@ Thanks for contributing to Rocket Window.
 Run what is relevant to your change:
 
 ```bash
+npm run typecheck
+npm run test:unit
+npm run test:e2e:smoke
+npm run test:e2e:full
 npm run start
 npm run web
 npm run ios
@@ -38,6 +42,21 @@ npm run android
 ```
 
 Use at least one runnable target before opening a PR when feasible.
+
+## Git Hook Gates
+
+This repo enforces local hooks through `simple-git-hooks`:
+
+- `pre-commit` runs `npm run validate:precommit` (compile + unit tests)
+- `pre-push` runs `npm run validate:prepush` (mobile smoke E2E via Maestro)
+
+If hooks are missing locally, run:
+
+```bash
+npm run prepare
+```
+
+Do not bypass hooks. Fix failing checks before commit/push.
 
 ## Native And Generated Files
 

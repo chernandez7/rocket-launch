@@ -1,0 +1,20 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- assertVisible:
+    id: "launches-title"
+- tapOn:
+    text: "Likely"
+    optional: true
+- tapOn:
+    text: "SpaceX"
+    optional: true
+- tapOn:
+    text: "Unknown pad"
+    optional: true
+- tapOn:
+    id: "launch-modal-set-alert"
+    optional: true
+- tapOn:
+    id: "launch-modal-close"
+    optional: true

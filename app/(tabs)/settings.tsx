@@ -217,7 +217,9 @@ export default function SettingsTab() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Settings</Text>
+      <Text testID="settings-title" style={styles.title}>
+        Settings
+      </Text>
 
       {/* Notification Lead Time */}
       <View style={styles.card}>
@@ -258,7 +260,11 @@ export default function SettingsTab() {
               {locationGranted ? "✓ Enabled" : "Not enabled"}
             </Text>
           </View>
-          <Pressable style={styles.button} onPress={enableLocation}>
+          <Pressable
+            testID="settings-enable-location"
+            style={styles.button}
+            onPress={enableLocation}
+          >
             <Text style={styles.buttonText}>
               {locationGranted ? "Update" : "Enable"}
             </Text>
@@ -275,7 +281,11 @@ export default function SettingsTab() {
               {notificationsGranted ? "✓ Enabled" : "Not enabled"}
             </Text>
           </View>
-          <Pressable style={styles.button} onPress={enableNotifications}>
+          <Pressable
+            testID="settings-enable-notifications"
+            style={styles.button}
+            onPress={enableNotifications}
+          >
             <Text style={styles.buttonText}>
               {notificationsGranted ? "Update" : "Enable"}
             </Text>

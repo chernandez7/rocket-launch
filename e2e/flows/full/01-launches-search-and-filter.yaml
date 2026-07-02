@@ -1,0 +1,15 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- assertVisible:
+    id: "launches-title"
+- tapOn:
+    id: "launches-search"
+- inputText: "SpaceX"
+- assertVisible: "All Launches"
+- tapOn:
+    id: "launches-filter-visible"
+- assertVisible: "Visible Only"
+- tapOn:
+    id: "launches-filter-all"
+- eraseText

@@ -1,0 +1,16 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- tapOn:
+    id: "tab-nearby"
+- assertVisible:
+    id: "nearby-location-required"
+- tapOn:
+    id: "nearby-enable-location"
+    optional: true
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- tapOn:
+    text: "Allow Once"
+    optional: true

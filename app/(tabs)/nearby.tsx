@@ -68,13 +68,19 @@ export default function NearbyTab() {
       <View style={styles.screen}>
         <View style={styles.centerContent}>
           <Text style={styles.promptIcon}>📍</Text>
-          <Text style={styles.promptTitle}>Location Required</Text>
+          <Text testID="nearby-location-required" style={styles.promptTitle}>
+            Location Required
+          </Text>
           <Text style={styles.promptText}>
             Enable location access to see SpaceX launches visible from your
             location.
           </Text>
 
-          <Pressable style={styles.primaryButton} onPress={requestLocation}>
+          <Pressable
+            testID="nearby-enable-location"
+            style={styles.primaryButton}
+            onPress={requestLocation}
+          >
             <Text style={styles.buttonText}>Enable Location</Text>
           </Pressable>
         </View>
@@ -90,7 +96,9 @@ export default function NearbyTab() {
           <RefreshControl refreshing={refreshing} onRefresh={refreshLaunches} />
         }
       >
-        <Text style={styles.title}>Visible Launches</Text>
+        <Text testID="nearby-visible-title" style={styles.title}>
+          Visible Launches
+        </Text>
 
         {loading ? (
           <ActivityIndicator color="#7cd3ff" size="large" />

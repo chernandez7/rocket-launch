@@ -1,0 +1,25 @@
+appId: com.rocketwindow.app
+---
+- launchApp
+- tapOn:
+    id: "tab-settings"
+- assertVisible:
+    id: "settings-title"
+- assertVisible: "Notification Lead Time"
+- tapOn: "5 min"
+- tapOn: "15 min"
+- tapOn:
+    id: "settings-enable-location"
+    optional: true
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- tapOn:
+    text: "Allow Once"
+    optional: true
+- tapOn:
+    id: "settings-enable-notifications"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
