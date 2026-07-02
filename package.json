@@ -41,6 +41,7 @@
     "test:e2e:smoke": "bash ./scripts/run-maestro-e2e.sh smoke",
     "test:e2e:full": "bash ./scripts/run-maestro-e2e.sh full",
     "test:e2e": "npm run test:e2e:full",
+    "badges:update": "node ./scripts/update-readme-badges.mjs",
     "validate:precommit": "npm run typecheck && npm run test:unit",
     "validate:prepush": "npm run test:e2e:smoke",
     "prepare": "simple-git-hooks"

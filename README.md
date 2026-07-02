@@ -1,11 +1,20 @@
 # Rocket Window
 
-![Coverage](https://img.shields.io/badge/Coverage-Jest%20Tracked-2ea44f)
-![Typecheck](https://img.shields.io/badge/Typecheck-tsc%20--noEmit-3178c6)
-![Unit%20Tests](https://img.shields.io/badge/Unit%20Tests-Jest-c21325)
-![Mobile%20E2E](https://img.shields.io/badge/Mobile%20E2E-Maestro-0ea5e9)
+<!-- BADGES:START -->
+![Coverage%20Statements](https://img.shields.io/badge/Coverage%20Statements-97.29%25-2ea44f)
+![Coverage%20Lines](https://img.shields.io/badge/Coverage%20Lines-97.22%25-2ea44f)
+![Coverage%20Branches](https://img.shields.io/badge/Coverage%20Branches-90.90%25-a3be4c)
+![Coverage%20Functions](https://img.shields.io/badge/Coverage%20Functions-91.83%25-a3be4c)
+![Typecheck](https://img.shields.io/badge/Typecheck-passing-2ea44f)
+![Unit%20Tests](https://img.shields.io/badge/Unit%20Tests-40%20passing-2ea44f)
+<!-- BADGES:END -->
+![Maestro%20Smoke](https://img.shields.io/badge/Maestro%20Smoke-2%2F2%20passing-2ea44f)
+![Maestro%20Full](https://img.shields.io/badge/Maestro%20Full-5%2F5%20passing-2ea44f)
 ![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android%20%7C%20Web-6b7280)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2057-111827)
+
+Coverage/unit/typecheck badges in the managed block auto-update from CI runs on `main`.
+Maestro badges remain local snapshots until mobile E2E is wired into CI runners.
 
 Rocket Window is an Expo + React Native app for tracking upcoming rocket launches, estimating local visibility, and scheduling launch alerts.
 

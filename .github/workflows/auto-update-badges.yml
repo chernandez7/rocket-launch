@@ -1,0 +1,52 @@
+name: Auto Update README Badges
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-badges:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests with coverage
+        run: npx jest --runInBand --coverage --coverageReporters=json-summary --json --outputFile test-results.json
+
+      - name: Update README badges
+        run: npm run badges:update
+
+      - name: Commit README changes
+        run: |
+          if git diff --quiet README.md; then
+            echo "No README badge changes"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: auto-update README badges [skip ci]"
+          git push
