@@ -59,6 +59,18 @@ function formatLaunchLocal(utc: string): string {
   return dt.toLocaleString();
 }
 
+function sameSet<T>(a: Set<T>, b: Set<T>): boolean {
+  if (a.size !== b.size) {
+    return false;
+  }
+  for (const value of a) {
+    if (!b.has(value)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export default function LaunchesTab() {
   const {
     launchesWithVisibility,
@@ -122,7 +134,7 @@ export default function LaunchesTab() {
 
   const loadScheduledAlerts = useCallback(async () => {
     if (launchesWithVisibility.length === 0) {
-      setScheduledLaunchIds(new Set());
+      setScheduledLaunchIds((prev) => (prev.size === 0 ? prev : new Set()));
       return;
     }
 
@@ -148,9 +160,9 @@ export default function LaunchesTab() {
           .filter(([, notifId]) => Boolean(notifId))
           .map(([launchId]) => launchId),
       );
-      setScheduledLaunchIds(next);
+      setScheduledLaunchIds((prev) => (sameSet(prev, next) ? prev : next));
     } catch {
-      setScheduledLaunchIds(new Set());
+      setScheduledLaunchIds((prev) => (prev.size === 0 ? prev : new Set()));
     }
   }, [launchesWithVisibility]);
 

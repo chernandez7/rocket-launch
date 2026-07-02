@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchUpcomingSpaceXLaunches } from "../data/launchApi";
 import {
   getKV,
@@ -39,19 +39,21 @@ export function useLaunches() {
   const [lastSyncUtc, setLastSyncUtc] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
 
-  const launchesWithVisibility: LaunchWithVisibility[] = launches.map(
-    (launch) => {
-      const visibility = estimateVisibility(
-        userLocation,
-        launchSiteFor(launch),
-      );
-      return {
-        ...launch,
-        visibilityReason: visibility.reason,
-        visible: visibility.visible,
-        distanceKm: visibility.distanceKm,
-      };
-    },
+  const launchesWithVisibility: LaunchWithVisibility[] = useMemo(
+    () =>
+      launches.map((launch) => {
+        const visibility = estimateVisibility(
+          userLocation,
+          launchSiteFor(launch),
+        );
+        return {
+          ...launch,
+          visibilityReason: visibility.reason,
+          visible: visibility.visible,
+          distanceKm: visibility.distanceKm,
+        };
+      }),
+    [launches, userLocation],
   );
 
   // Bootstrap: load cached launches and sync time
@@ -95,7 +97,7 @@ export function useLaunches() {
     };
   }, []);
 
-  async function refreshLaunches() {
+  const refreshLaunches = useCallback(async () => {
     setRefreshing(true);
     setError(null);
 
@@ -119,11 +121,11 @@ export function useLaunches() {
     } finally {
       setRefreshing(false);
     }
-  }
+  }, []);
 
-  function updateUserLocation(location: UserLocation | null) {
+  const updateUserLocation = useCallback((location: UserLocation | null) => {
     setUserLocation(location);
-  }
+  }, []);
 
   return {
     launches,
