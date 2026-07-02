@@ -9,6 +9,22 @@ import {
   View,
 } from "react-native";
 import * as Notifications from "expo-notifications";
+import * as Haptics from "expo-haptics";
+import {
+  type ConnectivityStatus,
+  getCurrentConnectivityStatus,
+  subscribeConnectivityStatus,
+} from "../../src/services/network";
+import {
+  enqueueCancelAlertOperation,
+  enqueueCancelAllAlertsOperation,
+  getOfflineQueueSize,
+  processOfflineAlertQueue,
+} from "../../src/services/offlineQueue";
+import {
+  cancelAllScheduledNotifications,
+  cancelScheduledNotification,
+} from "../../src/services/notifications";
 
 type ScheduledAlert = Notifications.NotificationRequest;
 
@@ -31,6 +47,9 @@ export default function NotificationsTab() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [connectivityStatus, setConnectivityStatus] =
+    useState<ConnectivityStatus>("degraded");
+  const [queueSize, setQueueSize] = useState(0);
 
   const loadAlerts = useCallback(async () => {
     try {
@@ -61,6 +80,53 @@ export default function NotificationsTab() {
   }, [loadAlerts]);
 
   useEffect(() => {
+    let active = true;
+
+    getCurrentConnectivityStatus()
+      .then((status) => {
+        if (active) {
+          setConnectivityStatus(status);
+        }
+      })
+      .catch(() => null);
+
+    getOfflineQueueSize()
+      .then((size) => {
+        if (active) {
+          setQueueSize(size);
+        }
+      })
+      .catch(() => null);
+
+    const unsubscribe = subscribeConnectivityStatus((status) => {
+      if (active) {
+        setConnectivityStatus(status);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (connectivityStatus !== "online") {
+      return;
+    }
+
+    processOfflineAlertQueue()
+      .then(async (result) => {
+        setQueueSize(result.remaining);
+        if (result.processed > 0) {
+          setSuccess(`Synced ${result.processed} queued action(s)`);
+          await loadAlerts();
+        }
+      })
+      .catch(() => null);
+  }, [connectivityStatus, loadAlerts]);
+
+  useEffect(() => {
     if (!success) {
       return;
     }
@@ -75,21 +141,53 @@ export default function NotificationsTab() {
 
   async function cancelOne(id: string) {
     try {
-      await Notifications.cancelScheduledNotificationAsync(id);
+      if (connectivityStatus === "offline") {
+        await enqueueCancelAlertOperation(id);
+        setQueueSize((prev) => prev + 1);
+        setSuccess("Queued cancel action. It will sync when online.");
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Warning,
+        ).catch(() => null);
+        return;
+      }
+
+      await cancelScheduledNotification(id);
       setSuccess("Alert canceled");
       await loadAlerts();
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to cancel alert");
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => null);
     }
   }
 
   async function cancelAll() {
     try {
-      await Notifications.cancelAllScheduledNotificationsAsync();
+      if (connectivityStatus === "offline") {
+        await enqueueCancelAllAlertsOperation();
+        setQueueSize((prev) => prev + 1);
+        setSuccess("Queued cancel-all action. It will sync when online.");
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Warning,
+        ).catch(() => null);
+        return;
+      }
+
+      await cancelAllScheduledNotifications();
       setSuccess("All alerts canceled");
       await loadAlerts();
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to cancel alerts");
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => null);
     }
   }
 
@@ -105,6 +203,22 @@ export default function NotificationsTab() {
         <Text style={styles.subtitle}>
           Manage launch alerts currently scheduled on this device.
         </Text>
+
+        {connectivityStatus === "offline" && (
+          <View style={styles.bannerOffline}>
+            <Text style={styles.bannerOfflineText}>
+              Offline mode: cancel actions will be queued.
+            </Text>
+          </View>
+        )}
+
+        {queueSize > 0 && (
+          <View style={styles.bannerQueue}>
+            <Text style={styles.bannerQueueText}>
+              {queueSize} queued action{queueSize === 1 ? "" : "s"} pending sync
+            </Text>
+          </View>
+        )}
 
         <View style={styles.actionsRow}>
           <Pressable style={styles.button} onPress={refresh}>
@@ -176,6 +290,30 @@ const styles = StyleSheet.create({
   subtitle: {
     color: "#9bb3c8",
     fontSize: 14,
+  },
+  bannerOffline: {
+    backgroundColor: "#563e1f",
+    borderColor: "#9b7a45",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+  },
+  bannerOfflineText: {
+    color: "#ffe4bd",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  bannerQueue: {
+    backgroundColor: "#1f3d56",
+    borderColor: "#356b91",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+  },
+  bannerQueueText: {
+    color: "#cfe8ff",
+    fontSize: 13,
+    fontWeight: "600",
   },
   actionsRow: {
     flexDirection: "row",

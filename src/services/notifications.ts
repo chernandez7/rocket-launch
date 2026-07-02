@@ -75,3 +75,13 @@ export async function scheduleLaunchNotification(
     },
   });
 }
+
+export async function cancelScheduledNotification(
+  notificationId: string,
+): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(notificationId);
+}
+
+export async function cancelAllScheduledNotifications(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}

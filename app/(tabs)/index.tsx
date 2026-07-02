@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   RefreshControl,
@@ -13,6 +15,7 @@ import {
 } from "react-native";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
+import * as Haptics from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import { useLaunches } from "../../src/hooks/useLaunches";
 import {
@@ -78,8 +81,14 @@ export default function LaunchesTab() {
     refreshing,
     error,
     lastSyncUtc,
+    connectivityStatus,
+    isOffline,
+    offlineQueueSize,
+    queueProcessing,
     userLocation,
     refreshLaunches,
+    processQueuedAlerts,
+    refreshOfflineQueueSize,
     updateUserLocation,
     setError,
   } = useLaunches();
@@ -97,6 +106,34 @@ export default function LaunchesTab() {
   const [scheduledLaunchIds, setScheduledLaunchIds] = useState<Set<string>>(
     new Set(),
   );
+  const [nowTs, setNowTs] = useState(() => Date.now());
+  const modalTranslateY = useState(() => new Animated.Value(0))[0];
+
+  const modalPanResponder = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => gestureState.dy > 8,
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dy > 0) {
+          modalTranslateY.setValue(gestureState.dy);
+        }
+      },
+      onPanResponderRelease: async (_, gestureState) => {
+        if (gestureState.dy > 120) {
+          await Haptics.selectionAsync().catch(() => null);
+          setModalVisible(false);
+          modalTranslateY.setValue(0);
+          return;
+        }
+
+        Animated.spring(modalTranslateY, {
+          toValue: 0,
+          useNativeDriver: true,
+          bounciness: 0,
+          speed: 18,
+        }).start();
+      },
+    }),
+  )[0];
 
   // Read persisted ad-free status without touching native IAP modules in Expo Go.
   useEffect(() => {
@@ -131,6 +168,20 @@ export default function LaunchesTab() {
       return () => clearTimeout(timer);
     }
   }, [successMessage]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowTs(Date.now());
+    }, 60000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!modalVisible) {
+      modalTranslateY.setValue(0);
+    }
+  }, [modalTranslateY, modalVisible]);
 
   const loadScheduledAlerts = useCallback(async () => {
     if (launchesWithVisibility.length === 0) {
@@ -186,9 +237,15 @@ export default function LaunchesTab() {
       setError(
         "Location permission denied. Visibility checks need location access.",
       );
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => null);
       return;
     }
 
+    await Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success,
+    ).catch(() => null);
     const current = await getCurrentUserLocation();
     updateUserLocation(current);
   }
@@ -199,18 +256,48 @@ export default function LaunchesTab() {
 
     if (!granted) {
       setError("Notification permission denied. Alerts will not be sent.");
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => null);
+      return;
     }
+
+    await Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success,
+    ).catch(() => null);
   }
 
   async function scheduleAlertForLaunch(launch: Launch) {
     if (!notificationAllowed) {
       setError("Enable notifications in Settings tab first.");
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Warning,
+      ).catch(() => null);
       return;
     }
 
     try {
       const kvKey = `notif_${launch.id}`;
       const existing = await getKV(kvKey);
+
+      if (isOffline) {
+        const { enqueueScheduleAlertOperation } = await import(
+          "../../src/services/offlineQueue"
+        );
+        await enqueueScheduleAlertOperation(
+          launch,
+          DEFAULT_ALERT_MINUTES,
+          existing,
+        );
+        await refreshOfflineQueueSize();
+        setSuccessMessage(`Queued alert for ${launch.name}. It will sync when online.`);
+        setModalVisible(false);
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Warning,
+        ).catch(() => null);
+        return;
+      }
+
       const id = await scheduleLaunchNotification(
         launch,
         DEFAULT_ALERT_MINUTES,
@@ -218,6 +305,9 @@ export default function LaunchesTab() {
       );
       if (!id) {
         setError("Could not schedule alert for this launch.");
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error,
+        ).catch(() => null);
         return;
       }
 
@@ -229,9 +319,55 @@ export default function LaunchesTab() {
       });
       setSuccessMessage(`✓ Alert set for ${launch.name}`);
       setModalVisible(false);
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to schedule alert");
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error,
+      ).catch(() => null);
     }
+  }
+
+  async function retryNow() {
+    if (isOffline) {
+      setError("You are offline. Retry will run automatically when online.");
+      return;
+    }
+
+    await processQueuedAlerts();
+    await refreshLaunches();
+  }
+
+  function formatRelativeSync(utc: string | null): string {
+    if (!utc) {
+      return "Never";
+    }
+
+    const ts = Date.parse(utc);
+    if (!Number.isFinite(ts)) {
+      return "Unknown";
+    }
+
+    const diffMs = Math.max(0, nowTs - ts);
+    const minutes = Math.floor(diffMs / 60000);
+
+    if (minutes < 1) {
+      return "Just now";
+    }
+
+    if (minutes < 60) {
+      return `${minutes}m ago`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+      return `${hours}h ago`;
+    }
+
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
   }
 
   return (
@@ -243,6 +379,25 @@ export default function LaunchesTab() {
         }
       >
         <Text style={styles.title}>Upcoming Launches</Text>
+
+        {isOffline && (
+          <View style={[styles.banner, styles.bannerOffline]}>
+            <Text style={styles.bannerTextOffline}>
+              Offline mode: showing saved launches. Pull to refresh when you are
+              back online.
+            </Text>
+          </View>
+        )}
+
+        {(offlineQueueSize > 0 || queueProcessing) && (
+          <View style={[styles.banner, styles.bannerQueue]}>
+            <Text style={styles.bannerText}>
+              {queueProcessing
+                ? "Syncing queued actions..."
+                : `${offlineQueueSize} action${offlineQueueSize === 1 ? "" : "s"} queued for sync`}
+            </Text>
+          </View>
+        )}
 
         <TextInput
           style={styles.searchInput}
@@ -366,6 +521,19 @@ export default function LaunchesTab() {
           <Text style={styles.footerValue}>
             {lastSyncUtc ? formatLaunchLocal(lastSyncUtc) : "Never"}
           </Text>
+          <Text style={styles.footerRelative}>({formatRelativeSync(lastSyncUtc)})</Text>
+          <Text style={styles.footerStatus}>
+            Connection: {connectivityStatus}
+          </Text>
+          <Pressable
+            style={[styles.retryButton, isOffline && styles.retryButtonDisabled]}
+            onPress={retryNow}
+            disabled={isOffline || refreshing || queueProcessing}
+          >
+            <Text style={styles.retryButtonText}>
+              {queueProcessing ? "Syncing..." : "Retry Now"}
+            </Text>
+          </Pressable>
         </View>
 
         {!!error && <Text style={styles.errorText}>{error}</Text>}
@@ -386,7 +554,16 @@ export default function LaunchesTab() {
           onRequestClose={() => setModalVisible(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
+            <Animated.View
+              {...modalPanResponder.panHandlers}
+              style={[
+                styles.modalContent,
+                {
+                  transform: [{ translateY: modalTranslateY }],
+                },
+              ]}
+            >
+              <View style={styles.modalHandle} />
               <Pressable
                 style={styles.modalCloseButton}
                 onPress={() => setModalVisible(false)}
@@ -480,7 +657,7 @@ export default function LaunchesTab() {
               >
                 <Text style={styles.modalButtonSecondaryText}>Close</Text>
               </Pressable>
-            </View>
+            </Animated.View>
           </View>
         </Modal>
       )}
@@ -528,6 +705,21 @@ const styles = StyleSheet.create({
     color: "#bcd4e8",
     fontSize: 13,
     fontWeight: "500",
+  },
+  bannerOffline: {
+    backgroundColor: "#563e1f",
+    borderWidth: 1,
+    borderColor: "#9b7a45",
+  },
+  bannerTextOffline: {
+    color: "#ffe4bd",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  bannerQueue: {
+    backgroundColor: "#1f3d56",
+    borderColor: "#356b91",
+    borderWidth: 1,
   },
   searchInput: {
     backgroundColor: "#17304f",
@@ -633,6 +825,35 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 4,
   },
+  footerStatus: {
+    color: "#8ca6bb",
+    fontSize: 12,
+    marginTop: 6,
+    textTransform: "capitalize",
+  },
+  footerRelative: {
+    color: "#8ca6bb",
+    fontSize: 12,
+    marginTop: 3,
+  },
+  retryButton: {
+    marginTop: 10,
+    alignSelf: "flex-start",
+    borderWidth: 1,
+    borderColor: "#356b91",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: "#0e2c43",
+  },
+  retryButtonDisabled: {
+    opacity: 0.55,
+  },
+  retryButtonText: {
+    color: "#bcd4e8",
+    fontWeight: "700",
+    fontSize: 12,
+  },
   emptyState: {
     color: "#9bb3c8",
     fontStyle: "italic",
@@ -684,6 +905,14 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 32,
     maxHeight: "85%",
+  },
+  modalHandle: {
+    width: 44,
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: "#2f4d6a",
+    alignSelf: "center",
+    marginBottom: 10,
   },
   modalCloseButton: {
     alignSelf: "flex-end",

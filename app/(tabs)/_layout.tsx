@@ -34,12 +34,12 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="notifications"
+        name="nearby"
         options={{
-          title: "Notifications",
-          tabBarLabel: "Alerts",
+          title: "Nearby",
+          tabBarLabel: "Nearby",
           tabBarIcon: ({ color }) => (
-            <Text style={{ fontSize: 18, color }}>🔔</Text>
+            <Text style={{ fontSize: 18, color }}>📍</Text>
           ),
         }}
       />
