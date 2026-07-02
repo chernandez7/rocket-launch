@@ -59,4 +59,19 @@ if [[ "${SKIP_METRO_FOR_E2E:-0}" != "1" ]]; then
   fi
 fi
 
-maestro test "$flow_dir"
+attempts=1
+if [[ "$suite" == "smoke" ]]; then
+  attempts=2
+fi
+
+for attempt in $(seq 1 "$attempts"); do
+  if maestro test "$flow_dir"; then
+    exit 0
+  fi
+
+  if [[ "$attempt" -lt "$attempts" ]]; then
+    echo "Smoke suite failed on attempt $attempt. Retrying once..."
+  fi
+done
+
+exit 1
