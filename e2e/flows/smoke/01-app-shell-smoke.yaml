@@ -1,7 +1,6 @@
 appId: com.rocketwindow.app
 ---
-- launchApp:
-    clearState: true
+- launchApp
 - assertVisible:
     id: "launches-title"
 - assertVisible:
