@@ -1,15 +1,27 @@
 {
   "expo": {
-    "name": "rocketapp",
-    "slug": "rocketapp",
+    "name": "Rocket Window",
+    "slug": "rocket-window",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "rocketwindow",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rocketwindow.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Rocket Window uses your location to estimate whether upcoming launches are visible near you.",
+        "NSUserTrackingUsageDescription": "Rocket Window may use identifiers for ads in the free tier."
+      }
     },
     "android": {
+      "package": "com.rocketwindow.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +32,31 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Rocket Window uses your location to estimate launch visibility near you."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#0f69a7",
+          "defaultChannel": "launch-alerts"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ]
+    ]
   }
 }
