@@ -4,7 +4,6 @@ import {
   Animated,
   Modal,
   PanResponder,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,7 +13,6 @@ import {
   View,
 } from "react-native";
 import Constants from "expo-constants";
-import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import { useLaunches } from "../../src/hooks/useLaunches";
@@ -22,6 +20,7 @@ import {
   DEFAULT_ALERT_MINUTES,
   ADMOB_BANNER_UNIT_ID_TEST,
 } from "../../src/config/constants";
+import AdBanner from "../../src/components/AdBanner";
 import {
   getCurrentUserLocation,
   requestLocationPermission,
@@ -30,29 +29,14 @@ import {
   requestNotificationPermission,
   scheduleLaunchNotification,
   checkNotificationPermission,
+  getAllScheduledNotificationsSafe,
 } from "../../src/services/notifications";
 import { getKV, setKV } from "../../src/data/storage";
 import type { Launch } from "../../src/types/launch";
 import type { LaunchWithVisibility } from "../../src/hooks/useLaunches";
 
-let BannerAd: React.ComponentType<{ unitId: string; size: unknown }> | null =
-  null;
-let BannerAdSize: { ANCHORED_ADAPTIVE_BANNER: string } = {
-  ANCHORED_ADAPTIVE_BANNER: "ANCHORED_ADAPTIVE_BANNER",
-};
-
 // Skip ads in Expo Go (where native modules aren't available)
 const isExpoGo = Constants.appOwnership === "expo";
-if (!isExpoGo) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const AdsModule = require("react-native-google-mobile-ads");
-    BannerAd = AdsModule.BannerAd;
-    BannerAdSize = AdsModule.BannerAdSize;
-  } catch {
-    // Ads not available in this build
-  }
-}
 
 function formatLaunchLocal(utc: string): string {
   const dt = new Date(utc);
@@ -190,7 +174,7 @@ export default function LaunchesTab() {
     }
 
     try {
-      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      const scheduled = await getAllScheduledNotificationsSafe();
       const scheduledIds = new Set(scheduled.map((item) => item.identifier));
 
       const pairs = await Promise.all(
@@ -677,15 +661,9 @@ export default function LaunchesTab() {
       )}
 
       {/* Banner Ad */}
-      {!adFree &&
-      Platform.OS !== "web" &&
-      BannerAd &&
-      ADMOB_BANNER_UNIT_ID_TEST ? (
+      {!adFree && !isExpoGo && ADMOB_BANNER_UNIT_ID_TEST ? (
         <View style={styles.adContainer}>
-          <BannerAd
-            unitId={ADMOB_BANNER_UNIT_ID_TEST}
-            size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-          />
+          <AdBanner unitId={ADMOB_BANNER_UNIT_ID_TEST} />
         </View>
       ) : null}
     </View>

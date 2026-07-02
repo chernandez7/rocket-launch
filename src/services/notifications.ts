@@ -1,6 +1,15 @@
 import * as Notifications from "expo-notifications";
 import type { Launch } from "../types/launch";
 
+function isWebRuntime(): boolean {
+  const isJest =
+    typeof process !== "undefined" && Boolean(process.env.JEST_WORKER_ID);
+  if (isJest) {
+    return false;
+  }
+  return typeof window !== "undefined" && typeof document !== "undefined";
+}
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: true,
@@ -9,6 +18,26 @@ Notifications.setNotificationHandler({
     shouldShowList: true,
   }),
 });
+
+function isSchedulingAvailable(): boolean {
+  if (isWebRuntime()) {
+    return false;
+  }
+
+  return true;
+}
+
+export async function getAllScheduledNotificationsSafe(): Promise<
+  Notifications.NotificationRequest[]
+> {
+  if (
+    !isSchedulingAvailable() ||
+    typeof Notifications.getAllScheduledNotificationsAsync !== "function"
+  ) {
+    return [];
+  }
+  return Notifications.getAllScheduledNotificationsAsync();
+}
 
 export async function checkNotificationPermission(): Promise<boolean> {
   const existing = await Notifications.getPermissionsAsync();
@@ -43,6 +72,13 @@ export async function scheduleLaunchNotification(
   minutesBefore: number,
   existingIdentifier?: string | null,
 ): Promise<string | null> {
+  if (
+    !isSchedulingAvailable() ||
+    typeof Notifications.scheduleNotificationAsync !== "function"
+  ) {
+    return null;
+  }
+
   const launchTs = Date.parse(launch.netUtc);
   if (!Number.isFinite(launchTs)) {
     return null;
@@ -55,7 +91,9 @@ export async function scheduleLaunchNotification(
 
   if (existingIdentifier) {
     try {
-      await Notifications.cancelScheduledNotificationAsync(existingIdentifier);
+      if (typeof Notifications.cancelScheduledNotificationAsync === "function") {
+        await Notifications.cancelScheduledNotificationAsync(existingIdentifier);
+      }
     } catch {
       // Ignore stale ids that are already gone.
     }
@@ -79,9 +117,21 @@ export async function scheduleLaunchNotification(
 export async function cancelScheduledNotification(
   notificationId: string,
 ): Promise<void> {
+  if (
+    !isSchedulingAvailable() ||
+    typeof Notifications.cancelScheduledNotificationAsync !== "function"
+  ) {
+    return;
+  }
   await Notifications.cancelScheduledNotificationAsync(notificationId);
 }
 
 export async function cancelAllScheduledNotifications(): Promise<void> {
+  if (
+    !isSchedulingAvailable() ||
+    typeof Notifications.cancelAllScheduledNotificationsAsync !== "function"
+  ) {
+    return;
+  }
   await Notifications.cancelAllScheduledNotificationsAsync();
 }

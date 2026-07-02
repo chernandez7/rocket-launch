@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import * as Notifications from "expo-notifications";
+import type * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import {
   type ConnectivityStatus,
@@ -24,6 +24,7 @@ import {
 import {
   cancelAllScheduledNotifications,
   cancelScheduledNotification,
+  getAllScheduledNotificationsSafe,
 } from "../../src/services/notifications";
 
 type ScheduledAlert = Notifications.NotificationRequest;
@@ -53,7 +54,7 @@ export default function NotificationsTab() {
 
   const loadAlerts = useCallback(async () => {
     try {
-      const items = await Notifications.getAllScheduledNotificationsAsync();
+      const items = await getAllScheduledNotificationsSafe();
       items.sort((a, b) => {
         const aTime =
           a.trigger && "date" in a.trigger && a.trigger.date

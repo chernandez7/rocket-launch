@@ -5,6 +5,10 @@
 
 import Constants from "expo-constants";
 
+function isWebRuntime(): boolean {
+  return typeof window !== "undefined" && typeof document !== "undefined";
+}
+
 type IAPState = {
   connected: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,7 +45,7 @@ function getUseIAP() {
     return resolvedUseIAP;
   }
 
-  if (Constants.appOwnership === "expo") {
+  if (Constants.appOwnership === "expo" || isWebRuntime()) {
     resolvedUseIAP = () => STUB;
     return resolvedUseIAP;
   }

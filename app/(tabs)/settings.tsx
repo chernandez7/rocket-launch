@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Constants from "expo-constants";
 import { getKV, setKV } from "../../src/data/storage";
 import {
@@ -18,6 +25,8 @@ import { useIAPSafe } from "../../src/services/useIAPSafe";
 import type { AlertMinutes } from "../../src/config/constants";
 
 const isExpoGo = Constants.appOwnership === "expo";
+const isWeb = Platform.OS === "web";
+const isIAPUnavailable = isExpoGo || isWeb;
 
 export default function SettingsTab() {
   const [alertMinutes, setAlertMinutes] = useState<AlertMinutes>(15);
@@ -79,7 +88,7 @@ export default function SettingsTab() {
 
   // Initialize IAP
   useEffect(() => {
-    if (isExpoGo) {
+    if (isIAPUnavailable) {
       return;
     }
 
@@ -96,7 +105,7 @@ export default function SettingsTab() {
 
   // Check for existing purchase
   useEffect(() => {
-    if (isExpoGo) {
+    if (isIAPUnavailable) {
       return;
     }
 
@@ -152,9 +161,9 @@ export default function SettingsTab() {
   }
 
   async function buyRemoveAds() {
-    if (isExpoGo) {
+    if (isIAPUnavailable) {
       setError(
-        "In-app purchases require a development or production build (not Expo Go).",
+        "In-app purchases are unavailable on this platform. Use an iOS or Android development/production build.",
       );
       return;
     }
@@ -192,9 +201,9 @@ export default function SettingsTab() {
   }
 
   async function restore() {
-    if (isExpoGo) {
+    if (isIAPUnavailable) {
       setError(
-        "Restore purchases requires a development or production build (not Expo Go).",
+        "Restore purchases are unavailable on this platform. Use an iOS or Android development/production build.",
       );
       return;
     }
@@ -220,6 +229,16 @@ export default function SettingsTab() {
       <Text testID="settings-title" style={styles.title}>
         Settings
       </Text>
+
+      {isWeb && (
+        <View style={styles.webAlertCard}>
+          <Text style={styles.webAlertTitle}>Web Build Alert</Text>
+          <Text style={styles.webAlertText}>
+            Purchases are available only on iOS or Android development/
+            production builds.
+          </Text>
+        </View>
+      )}
 
       {/* Notification Lead Time */}
       <View style={styles.card}>
@@ -294,7 +313,7 @@ export default function SettingsTab() {
       </View>
 
       {/* Remove Ads */}
-      {!adFree && !isExpoGo && (
+      {!adFree && !isIAPUnavailable && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Remove Ads</Text>
           <Text style={styles.cardDescription}>
@@ -388,6 +407,25 @@ const styles = StyleSheet.create({
     backgroundColor: "#081426",
     padding: 16,
     gap: 12,
+  },
+  webAlertCard: {
+    borderRadius: 12,
+    borderColor: "#e2a63b",
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    backgroundColor: "#2d2211",
+    padding: 16,
+    gap: 8,
+  },
+  webAlertTitle: {
+    color: "#ffe3a6",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  webAlertText: {
+    color: "#ffd089",
+    fontSize: 13,
+    lineHeight: 19,
   },
   cardHeader: {
     flexDirection: "row",
