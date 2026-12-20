@@ -7,7 +7,10 @@ export const DEFAULT_ALERT_MINUTES = 15;
 export const DEFAULT_MIN_ELEVATION_DEG = 8;
 export const DEFAULT_ROCKET_ALTITUDE_KM = 120;
 
-export const REMOVE_ADS_PRODUCT_ID = "com.rocketwindow.remove_ads_forever";
+// Store product ID for the one-time "remove ads" purchase. Set it in `.env`;
+// purchases stay disabled when it is empty.
+export const REMOVE_ADS_PRODUCT_ID =
+  process.env.EXPO_PUBLIC_REMOVE_ADS_PRODUCT_ID?.trim() ?? "";
 
 export const ADMOB_APP_ID_IOS = "ca-app-pub-3940256099942544~1458002511";
 export const ADMOB_APP_ID_ANDROID = "ca-app-pub-3940256099942544~3347511713";

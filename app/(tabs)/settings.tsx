@@ -26,7 +26,8 @@ import type { AlertMinutes } from "../../src/config/constants";
 
 const isExpoGo = Constants.appOwnership === "expo";
 const isWeb = Platform.OS === "web";
-const isIAPUnavailable = isExpoGo || isWeb;
+const isIAPConfigured = REMOVE_ADS_PRODUCT_ID.length > 0;
+const isIAPUnavailable = isExpoGo || isWeb || !isIAPConfigured;
 
 export default function SettingsTab() {
   const [alertMinutes, setAlertMinutes] = useState<AlertMinutes>(15);

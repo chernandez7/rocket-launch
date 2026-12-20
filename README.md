@@ -1,14 +1,12 @@
 # Rocket Window
 
 <!-- BADGES:START -->
-
-![Coverage%20Statements](https://img.shields.io/badge/Coverage%20Statements-97.29%25-2ea44f)
-![Coverage%20Lines](https://img.shields.io/badge/Coverage%20Lines-97.22%25-2ea44f)
-![Coverage%20Branches](https://img.shields.io/badge/Coverage%20Branches-90.90%25-a3be4c)
-![Coverage%20Functions](https://img.shields.io/badge/Coverage%20Functions-91.83%25-a3be4c)
+![Coverage%20Statements](https://img.shields.io/badge/Coverage%20Statements-94.19%25-2ea44f)
+![Coverage%20Lines](https://img.shields.io/badge/Coverage%20Lines-94.04%25-2ea44f)
+![Coverage%20Branches](https://img.shields.io/badge/Coverage%20Branches-82.20%25-a3be4c)
+![Coverage%20Functions](https://img.shields.io/badge/Coverage%20Functions-90.56%25-a3be4c)
 ![Typecheck](https://img.shields.io/badge/Typecheck-passing-2ea44f)
 ![Unit%20Tests](https://img.shields.io/badge/Unit%20Tests-40%20passing-2ea44f)
-
 <!-- BADGES:END -->
 
 ![Maestro%20Smoke](https://img.shields.io/badge/Maestro%20Smoke-2%2F2%20passing-2ea44f)
@@ -69,7 +67,7 @@ npm run test:e2e:full
 npm run test:unit:coverage
 ```
 
-Coverage reports are generated with Jest and written to `coverage/`.
+Coverage reports are generated with Jest and written to `coverage/`, which is not committed.
 
 ## Quality Gates (Git Hooks)
 

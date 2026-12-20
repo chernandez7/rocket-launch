@@ -5,4 +5,5 @@ module.exports = {
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
   testMatch: ["**/*.test.ts"],
   clearMocks: true,
+  coverageReporters: ["json-summary", "lcov", "text"],
 };

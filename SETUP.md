@@ -53,6 +53,8 @@ npm run web
 
 - Expo Go is useful for UI iteration but does not fully support all native modules in this app.
 - In-app purchases and ads testing require a development or production build.
+- In-app purchases are disabled until you copy `.env.example` to `.env` and set `EXPO_PUBLIC_REMOVE_ADS_PRODUCT_ID` to your store product ID.
+- The AdMob IDs in `app.json` and `src/config/constants.ts` are Google's public test IDs. Replace them with your own before a release.
 - Notification behavior can differ between simulators and real devices.
 
 ## Permissions
