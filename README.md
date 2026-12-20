@@ -14,8 +14,8 @@
 ![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android%20%7C%20Web-6b7280)
 ![Expo](https://img.shields.io/badge/Expo-SDK%2057-111827)
 
-Coverage/unit/typecheck badges in the managed block auto-update from CI runs on `main`.
-Maestro badges remain local snapshots until mobile E2E is wired into CI runners.
+All badges are local snapshots. To refresh the coverage and unit-test badges, run
+`npx jest --runInBand --coverage --json --outputFile=test-results.json && npm run badges:update`.
 
 Rocket Window is an Expo + React Native app for tracking upcoming rocket launches, estimating local visibility, and scheduling launch alerts.
 
